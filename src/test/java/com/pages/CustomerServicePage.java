@@ -29,7 +29,7 @@ public class CustomerServicePage extends BasePage {
     @FindBy(className = "quick-guide-category")
     private List<WebElement> quickGuideCategories;
     
-    @FindBy(linkText = "Account")
+    @FindBy(xpath = "//p[text()='Account Settings']")
     private WebElement accountCategory;
     
     @FindBy(linkText = "Ixigo Assured")

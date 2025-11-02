@@ -14,7 +14,7 @@ import org.testng.annotations.*;
  * Contains all test methods that call page methods
  * Tests execute sequentially
  */
-public class Profile1 extends SetupDriver {
+public class Profile extends SetupDriver {
     
     HomePage homePage;
     OffersPage offersPage;
