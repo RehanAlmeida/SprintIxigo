@@ -13,8 +13,9 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import java.time.Duration;
 
 /**
- * BasePage - Parent class for all Page Objects
- * Contains common methods used across all pages
+ * BasePage - FIXED VERSION
+ * Parent class for all Page Objects with common methods
+ * Popup handling removed from constructor
  */
 public class BasePage extends SetupDriver {
     
@@ -26,31 +27,31 @@ public class BasePage extends SetupDriver {
         this.driver = driver;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
         PageFactory.initElements(driver, this);
+        // DO NOT close popup here - it's handled in test setup
     }
     
     // ==================== COMMON PAGE METHODS ====================
     
     /**
-     * Close popup if it appears on page load
+     * Close popup if present (can be called manually if needed)
      */
     public void closePopupIfPresent() {
         try {
             Thread.sleep(2000);
-            // Try multiple strategies to close popup
+            
+            // Multiple strategies
             try {
-                WebElement closeBtn = wait.until(ExpectedConditions.elementToBeClickable(
-                    By.cssSelector(".modal-close, .close-button, button[aria-label='Close']")));
+                WebElement closeBtn = driver.findElement(
+                    By.cssSelector(".c-pointer.flex.absolute.top-4.right-4"));
                 closeBtn.click();
-                System.out.println("✓ Popup closed using close button");
+                System.out.println("✓ Popup closed");
+                Thread.sleep(1000);
             } catch (Exception e) {
-                // Try clicking on backdrop
-                WebElement backdrop = driver.findElement(By.cssSelector(".modal-backdrop, .overlay"));
-                backdrop.click();
-                System.out.println("✓ Popup closed by clicking backdrop");
+                // Popup already closed or not present
+                System.out.println("ℹ No popup to close");
             }
-            Thread.sleep(1000);
         } catch (Exception e) {
-            System.out.println("ℹ No popup found or already closed");
+            // Ignore
         }
     }
     
@@ -58,36 +59,62 @@ public class BasePage extends SetupDriver {
      * Wait for element to be visible
      */
     protected WebElement waitForVisibility(WebElement element) {
-        return wait.until(ExpectedConditions.visibilityOf(element));
+        try {
+            return wait.until(ExpectedConditions.visibilityOf(element));
+        } catch (Exception e) {
+            throw e;
+        }
     }
     
     /**
      * Wait for element to be clickable
      */
     protected WebElement waitForClickable(WebElement element) {
-        return wait.until(ExpectedConditions.elementToBeClickable(element));
+        try {
+            return wait.until(ExpectedConditions.elementToBeClickable(element));
+        } catch (Exception e) {
+            throw e;
+        }
     }
     
     /**
      * Click element with wait
      */
     protected void clickElement(WebElement element) {
-        waitForClickable(element).click();
+        try {
+            waitForClickable(element).click();
+        } catch (Exception e) {
+            // Fallback: JavaScript click
+            try {
+                JavascriptExecutor js = (JavascriptExecutor) driver;
+                js.executeScript("arguments[0].click();", element);
+            } catch (Exception ex) {
+                throw e;
+            }
+        }
     }
     
     /**
      * Enter text with wait
      */
     protected void enterText(WebElement element, String text) {
-        waitForVisibility(element).clear();
-        element.sendKeys(text);
+        try {
+            waitForVisibility(element).clear();
+            element.sendKeys(text);
+        } catch (Exception e) {
+            throw e;
+        }
     }
     
     /**
      * Get text from element
      */
     protected String getElementText(WebElement element) {
-        return waitForVisibility(element).getText();
+        try {
+            return waitForVisibility(element).getText();
+        } catch (Exception e) {
+            return "";
+        }
     }
     
     /**
@@ -95,7 +122,7 @@ public class BasePage extends SetupDriver {
      */
     protected boolean isElementDisplayed(WebElement element) {
         try {
-            return waitForVisibility(element).isDisplayed();
+            return element.isDisplayed();
         } catch (Exception e) {
             return false;
         }
@@ -105,16 +132,26 @@ public class BasePage extends SetupDriver {
      * Scroll to element
      */
     protected void scrollToElement(WebElement element) {
-        JavascriptExecutor js = (JavascriptExecutor) driver;
-        js.executeScript("arguments[0].scrollIntoView(true);", element);
+        try {
+            JavascriptExecutor js = (JavascriptExecutor) driver;
+            js.executeScript("arguments[0].scrollIntoView(true);", element);
+            Thread.sleep(500);
+        } catch (Exception e) {
+            // Ignore
+        }
     }
     
     /**
      * Scroll to bottom of page
      */
     protected void scrollToBottom() {
-        JavascriptExecutor js = (JavascriptExecutor) driver;
-        js.executeScript("window.scrollTo(0, document.body.scrollHeight)");
+        try {
+            JavascriptExecutor js = (JavascriptExecutor) driver;
+            js.executeScript("window.scrollTo(0, document.body.scrollHeight)");
+            Thread.sleep(1000);
+        } catch (Exception e) {
+            // Ignore
+        }
     }
     
     /**
@@ -127,7 +164,7 @@ public class BasePage extends SetupDriver {
     /**
      * Get current URL
      */
-    public String getCurrentUrl() {
+    protected String getCurrentUrl() {
         return driver.getCurrentUrl();
     }
     
@@ -145,7 +182,7 @@ public class BasePage extends SetupDriver {
         try {
             Thread.sleep(2000);
         } catch (InterruptedException e) {
-            e.printStackTrace();
+            // Ignore
         }
     }
     
@@ -154,6 +191,7 @@ public class BasePage extends SetupDriver {
      */
     protected void refreshPage() {
         driver.navigate().refresh();
+        waitForPageLoad();
     }
     
     /**
@@ -161,6 +199,7 @@ public class BasePage extends SetupDriver {
      */
     protected void navigateBack() {
         driver.navigate().back();
+        waitForPageLoad();
     }
     
     /**
