@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suite name="Ixigo Automation Test Suite - TDD Framework" verbose="1" parallel="false">
+    
+    <parameter name="browser" value="chrome"/>
+
+    
+    <test name="Ixigo Complete Test Suite" preserve-order="true">
+        <classes>
+            <class name="com.test.Profile">
+                <methods>
+                    <!-- Tests will run in priority order -->
+                    <include name="test01_HomePageLoad"/>
+                    <include name="test02_TC_Offers_01_OffersPageNavigation"/>
+                    <include name="test03_TC_Offers_02_OfferCategoriesPresence"/>
+                    <include name="test04_TC_Offers_03_FilterApplication"/>
+                    <include name="test05_TC_Offers_04_OfferDetailsExpansion"/>
+                    <include name="test06_TC_CS_01_QuickGuideCategoryNavigation"/>
+                    <include name="test07_TC_CS_02_ArticleExpansionAndFeedback"/>
+                    <include name="test08_TC_Profile_01_ProfileNavigation"/>
+                    <include name="test09_TC_Profile_02_InvalidTravellerValidation"/>
+                    <include name="test10_TC_Profile_03_AddTravellerDataDriven"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+    
+</suite>
